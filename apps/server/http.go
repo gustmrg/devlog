@@ -206,7 +206,10 @@ func (a *app) handler() http.Handler {
 			return a.save(tx, entries, "", input, true, now)
 		})
 	}
-	mux.Handle("/mcp", a.mcpHandler())
+	mcp := a.mcpHandler()
+	for _, method := range []string{"GET", "POST", "DELETE"} {
+		mux.Handle(method+" /mcp", mcp)
+	}
 	register("POST /api/activity", 200, a.ingest)
 	register("GET /api/activity", 200, func(tx *sql.Tx, r *http.Request) (any, error) { return activity(tx, r.URL.Query()) })
 	register("GET /api/devices", 200, devices)

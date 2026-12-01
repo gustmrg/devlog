@@ -23,13 +23,13 @@ as it can. Installing again replaces the job.
 
 Scheduled jobs have a minimal environment. Use --env-file to load tokens
 from a file containing KEY=VALUE lines that only its owner can read.`,
-	Example: `  devlog collect schedule --at 12:15,18:15 --remote
-  devlog collect schedule --at 12:20,18:20 --sources github --remote --env-file ~/.devlog/collect.env`,
+	Example: `  devlog collect schedule --at 12:15,18:15
+  devlog collect schedule --at 12:20,18:20 --sources github --env-file ~/.devlog/collect.env`,
 	Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		at, _ := cmd.Flags().GetString("at")
 		everyDay, _ := cmd.Flags().GetBool("every-day")
-		remote, _ := cmd.Flags().GetBool("remote")
+
 		envFile, _ := cmd.Flags().GetString("env-file")
 		sources, err := cmd.Flags().GetStringSlice("sources")
 		if err != nil {
@@ -45,9 +45,6 @@ from a file containing KEY=VALUE lines that only its owner can read.`,
 		jobArgs := []string{"collect"}
 		if len(sources) > 0 {
 			jobArgs = append(jobArgs, "--sources", strings.Join(sources, ","))
-		}
-		if remote {
-			jobArgs = append(jobArgs, "--remote")
 		}
 		installedAt, logFile, err := installSchedule("collect", times, !everyDay, jobArgs, envFile)
 		if err != nil {
@@ -123,6 +120,6 @@ func init() {
 	collectScheduleCmd.Flags().String("at", "12:15,18:15", "Comma-separated times in 24-hour HH:MM format")
 	collectScheduleCmd.Flags().Bool("every-day", false, "Run on weekends too")
 	collectScheduleCmd.Flags().StringSlice("sources", nil, "Comma-separated sources (defaults to collect.sources when the job runs)")
-	collectScheduleCmd.Flags().Bool("remote", false, "Pull and push the configured Git remote around each collection")
+
 	collectScheduleCmd.Flags().String("env-file", "", "Protected KEY=VALUE file containing tokens")
 }

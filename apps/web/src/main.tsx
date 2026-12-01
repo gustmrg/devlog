@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {BrowserRouter,NavLink,Routes,Route} from 'react-router-dom'
 import {api,list,Item,words,today} from './api'
+import {Feed} from './feed'
 import './style.css'
 import {Button} from './button'
 
@@ -36,6 +37,6 @@ function App(){
  const session=async()=>set((await api('status')).timezone)
  useEffect(()=>{const out=()=>set('');window.addEventListener('signed-out',out);session().catch(e=>{if(!String(e).includes('credentials'))fail(String(e))});return()=>window.removeEventListener('signed-out',out)},[])
  if(!zone)return <main><h1>DevLog</h1><Form submit={async d=>{await api('session','POST',undefined,String(d.get('token')));await session()}}><Field label="Access token" name="token" type="password" required/><Button>Sign in</Button></Form>{error}</main>
- return <><header><strong>DevLog</strong><nav>{['Day','Projects','Tags'].map((n,i)=><NavLink key={n} to={i?'/'+n.toLowerCase():'/'}>{n}</NavLink>)}</nav><Form submit={async()=>{await api('session','DELETE');set('')}}><button>Sign out</button></Form></header><main><Routes><Route path="/" element={<Day zone={zone}/>}/>{(['projects','tags'] as const).map(k=><Route key={k} path={'/'+k} element={<Catalog key={k} kind={k}/>}/>)}</Routes></main></>
+ return <><header><strong>DevLog</strong><nav>{['Day','Projects','Tags','Activity','Devices'].map((n,i)=><NavLink key={n} to={i?'/'+n.toLowerCase():'/'}>{n}</NavLink>)}</nav><Form submit={async()=>{await api('session','DELETE');set('')}}><button>Sign out</button></Form></header><main><Routes><Route path="/activity" element={<Feed/>}/><Route path="/devices" element={<Feed devices/>}/><Route path="/" element={<Day zone={zone}/>}/>{(['projects','tags'] as const).map(k=><Route key={k} path={'/'+k} element={<Catalog key={k} kind={k}/>}/>)}</Routes></main></>
 }
 createRoot(document.getElementById('root')!).render(<BrowserRouter><App/></BrowserRouter>)

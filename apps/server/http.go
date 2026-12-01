@@ -206,6 +206,10 @@ func (a *app) handler() http.Handler {
 			return a.save(tx, entries, "", input, true, now)
 		})
 	}
+	mux.Handle("/mcp", a.mcpHandler())
+	register("POST /api/activity", 200, a.ingest)
+	register("GET /api/activity", 200, func(tx *sql.Tx, r *http.Request) (any, error) { return activity(tx, r.URL.Query()) })
+	register("GET /api/devices", 200, devices)
 	if dir := os.Getenv("DEVLOG_WEB"); dir != "" {
 		mux.Handle("GET /assets/", http.FileServer(http.Dir(dir)))
 		mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {

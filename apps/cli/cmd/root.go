@@ -6,9 +6,6 @@ import (
 	"os"
 	"path/filepath"
 
-	"devlog/cmd/entry"
-	"devlog/cmd/summary"
-
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
@@ -18,16 +15,8 @@ var (
 
 	RootCmd = &cobra.Command{
 		Use:          "devlog",
-		Short:        "Track daily dev activities and generate timesheet summaries",
+		Short:        "Collect development activity and control the DevLog timer",
 		SilenceUsage: true,
-		Long: `DevLog is a developer memory system for the command line.
-	
-	Log activities throughout the day as you work, then generate a structured
-	summary at the end of your session — ready to paste into a timesheet.
-	
-	  devlog add "Implemented JWT auth middleware" -p echo -t backend,auth
-	  devlog list
-	  devlog summary create --style concise`,
 	}
 )
 
@@ -43,10 +32,6 @@ func Execute(version, commit, date string) {
 func init() {
 	cobra.OnInitialize(initConfig)
 
-	RootCmd.AddCommand(entry.EntryCmd)
-	RootCmd.AddCommand(entry.NewAddCmd())
-	RootCmd.AddCommand(entry.NewListCmd())
-	RootCmd.AddCommand(summary.SummaryCmd)
 	RootCmd.AddCommand(versionCmd)
 	RootCmd.AddCommand(updateCmd)
 	RootCmd.CompletionOptions.DisableDefaultCmd = true

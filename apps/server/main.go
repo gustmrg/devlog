@@ -14,6 +14,9 @@ import (
 
 //go:embed migrations/001_core.sql
 var schema string
+
+//go:embed migrations/002_activity.sql
+var activitySchema string
 var version = "dev"
 
 func openStore(path string) (*sql.DB, error) {
@@ -49,7 +52,15 @@ func initialize(db *sql.DB) error {
 		if _, e = tx.Exec("PRAGMA user_version=1"); e != nil {
 			return e
 		}
+		fallthrough
 	case 1:
+		if _, e = tx.Exec(activitySchema); e != nil {
+			return e
+		}
+		if _, e = tx.Exec("PRAGMA user_version=2"); e != nil {
+			return e
+		}
+	case 2:
 	default:
 		return fmt.Errorf("unsupported database version %d", v)
 	}

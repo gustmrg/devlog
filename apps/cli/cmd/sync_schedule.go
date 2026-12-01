@@ -2,98 +2,13 @@ package cmd
 
 import (
 	"bufio"
+	"devlog/internal/scheduler"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
-
-	"devlog/internal/scheduler"
-	"devlog/internal/store"
-
-	"github.com/spf13/cobra"
 )
 
-var syncScheduleCmd = &cobra.Command{
-	Use:   "schedule",
-	Short: "Install a daily automatic sync",
-	Args:  cobra.NoArgs,
-	Long: `Install a daily sync using launchd on macOS, the user's crontab on Linux,
-or Task Scheduler on Windows.
-
-Scheduled jobs have a minimal environment. Use --env-file to load API keys
-from a file containing KEY=VALUE lines. The file must only be accessible by
-its owner (for example, chmod 600 ~/.devlog/sync.env).`,
-	Example: `  devlog sync schedule --daily-at 23:55
-  devlog sync schedule --daily-at 18:00 --polish --remote --env-file ~/.devlog/sync.env`,
-	RunE: func(cmd *cobra.Command, args []string) error {
-		dailyAt, _ := cmd.Flags().GetString("daily-at")
-		polish, _ := cmd.Flags().GetBool("polish")
-		remote, _ := cmd.Flags().GetBool("remote")
-		envFile, _ := cmd.Flags().GetString("env-file")
-
-		hour, minute, err := scheduler.ParseTime(dailyAt)
-		if err != nil {
-			return err
-		}
-		jobArgs := []string{"sync"}
-		if polish {
-			jobArgs = append(jobArgs, "--polish")
-		}
-		if remote {
-			jobArgs = append(jobArgs, "--remote")
-		}
-		installedAt, logFile, err := installSchedule("sync", []scheduler.Clock{{Hour: hour, Minute: minute}}, false, jobArgs, envFile)
-		if err != nil {
-			return fmt.Errorf("could not install automatic sync: %w", err)
-		}
-
-		fmt.Printf("Automatic sync installed for %02d:%02d daily (%s).\n", hour, minute, installedAt)
-		fmt.Printf("Logs: %s\n", logFile)
-		if envFile == "" {
-			fmt.Println("Note: ensure GITHUB_TOKEN and any LLM API key are available to the scheduled job, or reinstall with --env-file.")
-		}
-		return nil
-	},
-}
-
-var syncScheduleShowCmd = &cobra.Command{
-	Use:   "show",
-	Short: "Show the installed automatic sync definition",
-	Args:  cobra.NoArgs,
-	RunE: func(cmd *cobra.Command, args []string) error {
-		definition, installed, err := scheduler.Show("sync")
-		if err != nil {
-			return fmt.Errorf("could not show automatic sync: %w", err)
-		}
-		if !installed {
-			fmt.Println("No automatic sync is installed.")
-			return nil
-		}
-		fmt.Println(definition)
-		return nil
-	},
-}
-
-var syncScheduleRemoveCmd = &cobra.Command{
-	Use:   "remove",
-	Short: "Remove the installed automatic sync",
-	Args:  cobra.NoArgs,
-	RunE: func(cmd *cobra.Command, args []string) error {
-		removed, err := scheduler.Remove("sync")
-		if err != nil {
-			return fmt.Errorf("could not remove automatic sync: %w", err)
-		}
-		if !removed {
-			fmt.Println("No automatic sync is installed.")
-			return nil
-		}
-		fmt.Println("Automatic sync removed.")
-		return nil
-	},
-}
-
-// installSchedule installs the named job running args, adding --env-file
-// when one is given, and returns where it was installed and its log file.
 func installSchedule(name string, times []scheduler.Clock, weekdays bool, args []string, envFile string) (string, string, error) {
 	executable, err := os.Executable()
 	if err != nil {
@@ -113,7 +28,7 @@ func installSchedule(name string, times []scheduler.Clock, weekdays bool, args [
 		}
 		args = append(args, "--env-file", envFile)
 	}
-	home, err := store.ConfigPath()
+	home, err := configDir()
 	if err != nil {
 		return "", "", err
 	}
@@ -185,13 +100,4 @@ func loadEnvFile(path string) error {
 		}
 	}
 	return scanner.Err()
-}
-
-func init() {
-	syncCmd.AddCommand(syncScheduleCmd)
-	syncScheduleCmd.AddCommand(syncScheduleShowCmd, syncScheduleRemoveCmd)
-	syncScheduleCmd.Flags().String("daily-at", "23:55", "Daily sync time in 24-hour HH:MM format")
-	syncScheduleCmd.Flags().Bool("polish", false, "Rewrite synced descriptions with the configured LLM")
-	syncScheduleCmd.Flags().Bool("remote", false, "Pull and push the configured Git remote around GitHub import")
-	syncScheduleCmd.Flags().String("env-file", "", "Protected KEY=VALUE file containing API credentials")
 }

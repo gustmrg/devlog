@@ -6,7 +6,7 @@ personal development metrics and billable earnings, and generates timesheet
 and Markdown activity reports. A server on a private host keeps the data; a
 browser UI, a command-line client, and AI agents read and write it over HTTP.
 
-This describes the target architecture (v1). Only the CLI exists today; see
+This describes the target architecture (v1). The CLI and server core exist; see
 the [roadmap](roadmap.md).
 
 ## Components

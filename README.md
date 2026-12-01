@@ -16,7 +16,7 @@ calculate billable earnings, and generate activity and timesheet reports.
 | App | What it is | Status |
 | --- | --- | --- |
 | [`apps/cli`](apps/cli/) | Command-line client and activity collector for your machines | Released (v0.7) |
-| [`apps/server`](apps/server/) | API, MCP server, and web UI host, deployed with Docker | Planned |
+| [`apps/server`](apps/server/) | Time-tracking API and SQLite storage, deployed with Docker | Core implemented |
 | [`apps/web`](apps/web/) | React web UI | Planned |
 
 ## Documentation

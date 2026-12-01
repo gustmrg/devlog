@@ -32,7 +32,19 @@ browser. Changes made with a cookie must come from the server's own origin.
 | `POST /reports/activity` | Generate a Markdown activity and delivery report for a date range (optional project/client filter and optional LLM synthesis with `ai` and `style`) | 4 |
 | `GET /suggestions?date=` | Suggested time entries for a day | 5 |
 
-The CLI sends its version, and the server answers with its own, so the CLI can
+Phase 1 sign-in uses a bearer token on `POST /api/session` and returns a
+Secure, HttpOnly cookie. Cookie-authenticated writes require an HTTPS
+`Origin` matching the request host. Successful create requests return the
+record with HTTP 201. PATCH returns the updated record. DELETE returns 204.
+
+Project writes accept `repos` as an array of repository names. Entry and timer
+writes accept `tags` as tag IDs and `tickets` as ticket keys. PATCH replaces
+only the supplied fields, including whole arrays. Entry list filters are
+`from` and `to` (inclusive local dates), `project_id`, `ticket`, `tag`
+(ID), and `billable` (true or false). Starting a timer takes a JSON object
+with optional entry metadata. GET /timer returns null while idle.
+
+The server returns its version in `X-Devlog-Version`. The CLI will send its version so it can
 warn when they differ.
 
 Deleting a project with any time entries returns HTTP 409 with error code

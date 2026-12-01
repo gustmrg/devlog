@@ -1,0 +1,26 @@
+services:
+  tailscale:
+    image: tailscale/tailscale:stable
+    hostname: devlog
+    restart: unless-stopped
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:?Set TS_AUTHKEY}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_USERSPACE: "true"
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      - ./deploy/tailscale:/config:ro
+  devlog:
+    image: ${DEVLOG_IMAGE:-gustmrg/devlog-server:latest}
+    restart: unless-stopped
+    network_mode: service:tailscale
+    environment:
+      DEVLOG_TOKEN: ${DEVLOG_TOKEN:?Set DEVLOG_TOKEN}
+      TZ: ${TZ:-UTC}
+      DEVLOG_BACKUP_INTERVAL: ${DEVLOG_BACKUP_INTERVAL:-24h}
+    volumes:
+      - devlog-data:/data
+volumes:
+  tailscale-state:
+  devlog-data:

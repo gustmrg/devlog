@@ -11,7 +11,7 @@ both tracked time and collected activity. v1.0.0 breaks compatibility with v0.7
 | Phase | Delivers | Status |
 | --- | --- | --- |
 | 0. Repository layout and specs | `apps/` folders, architecture, specs, decisions | Complete |
-| 1. Server core | Core time-tracking API (projects, rates, tags, entries, timer) running in Docker | Planned |
+| 1. Server core | Core time-tracking API (projects, rates, tags, entries, timer) packaged for Docker | Complete |
 | 2. Web UI core | Daily time tracking, timer, projects, rates, and tags from the browser | Planned |
 | 3. Activity collection and feed | CLI sends activity to the server; Activity and Devices pages; `/mcp`; v0.7 store removed | Planned |
 | 4. Dashboard, earnings, and reports | Dev metrics dashboard, receivable totals, week view, CSV export, and Markdown activity reports | Planned |

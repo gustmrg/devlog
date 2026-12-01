@@ -2,19 +2,19 @@
 
 - Status: Accepted; the image registry is superseded by [ADR 011](011-server-image-on-ghcr.md)
 - Date: 2026-11-16
-- Scope: How the server is packaged, published, and run on the droplet
+- Scope: How the server is packaged, published, and run on its host
 - Related: [ADR 002](002-private-access-over-tailscale.md), [ADR 003](003-sqlite-storage.md)
 
 ## Context
 
-The server runs on a DigitalOcean droplet that already hosts other
-applications with Docker. The Raspberry Pi that runs the v0.7 MCP service is
-sometimes unavailable and stops serving DevLog.
+The server runs on an always-on Linux host that may already run other
+applications with Docker. It must stay available to every device on the
+tailnet.
 
 ## Decision
 
 The server ships as a Docker image published to Docker Hub with each release.
-On the droplet, Docker Compose runs two containers:
+On the host, Docker Compose runs two containers:
 
 - `tailscale`, which joins the tailnet and serves HTTPS with
   `tailscale serve`.
@@ -49,6 +49,6 @@ services:
   misconfigured, because no port exists on the host.
 - The CLI keeps its own GoReleaser archives and installers; only the server
   goes through Docker.
-- Backups write to the data volume, and copying them off the droplet is a host
+- Backups write to the data volume, and copying them off the host is a host
   job.
 - Image tags and the Docker Hub account are set up in phase 1.

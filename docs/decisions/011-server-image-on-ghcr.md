@@ -27,7 +27,7 @@ again without moving `latest`. The rest of ADR 006 is unchanged.
 - Releasing needs no external account or stored secret.
 - The image and the CLI archives are published from the same repository and
   share its permissions.
-- The package must be public, or the droplet must log in to `ghcr.io` before
+- The package must be public, or the host must log in to `ghcr.io` before
   pulling. Its visibility is set once in the package settings after the
   first publish.
 - Docker Hub never held a released image, so no deployment has to move.

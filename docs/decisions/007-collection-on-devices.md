@@ -31,6 +31,6 @@ The server never collects by itself.
 
 - Without the CLI installed, DevLog works with manual time entries and no
   suggestions.
-- The company machine, which cannot reach the server, contributes only what
-  the `github` source can read.
+- A machine outside the tailnet, which cannot reach the server, contributes
+  only what the `github` source can read.
 - The server needs no GitHub token, Git, or access to any repository.

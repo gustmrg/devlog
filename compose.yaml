@@ -12,7 +12,7 @@ services:
       - tailscale-state:/var/lib/tailscale
       - ./deploy/tailscale:/config:ro
   devlog:
-    image: ${DEVLOG_IMAGE:-gustmrg/devlog-server:latest}
+    image: ${DEVLOG_IMAGE:-ghcr.io/gustmrg/devlog-server:latest}
     restart: unless-stopped
     network_mode: service:tailscale
     environment:

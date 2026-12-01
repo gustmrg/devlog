@@ -14,9 +14,9 @@ for calendar days (default UTC).
 
 In the repository root, set `TS_AUTHKEY`, `DEVLOG_TOKEN`, and `TZ` in the
 environment. Enable HTTPS for the tailnet and run `docker compose up -d`.
-Compose uses `gustmrg/devlog-server:latest` by default. Set `DEVLOG_IMAGE`
-to select another account or a specific release tag. Before the first image
-release, build it locally with `docker build -f apps/server/Dockerfile -t gustmrg/devlog-server:latest .`.
+Compose uses `ghcr.io/gustmrg/devlog-server:latest` by default. Set
+`DEVLOG_IMAGE` to select another owner or a specific release tag. To run an
+unreleased revision, build it locally with `docker build -f apps/server/Dockerfile -t devlog-server:local .`.
 The Tailscale sidecar serves the API over HTTPS using the device's tailnet name.
 
 The database lives in the `devlog-data` volume. Every 24 hours the server
@@ -25,9 +25,10 @@ with `DEVLOG_BACKUP_INTERVAL` (for example `12h`). Copy completed files off
 the host and manage their retention there. To restore, stop the server and
 point `DEVLOG_DB` at a writable copy of the desired snapshot on the volume.
 
-The release workflow publishes the server image on a version tag. Configure
-the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` for an
-account with write access to its `devlog-server` repository.
+The release workflow publishes the server image to the GitHub Container
+Registry on a version tag, authenticated with the workflow's `GITHUB_TOKEN`.
+To publish the image for an existing tag again, run the Release workflow
+manually with that tag.
 
 - [Architecture](../../docs/architecture.md)
 - [API](../../docs/api.md)

@@ -6,7 +6,7 @@ mount `deploy/tailscale/serve.json`. Create a mode-0600 `.env` next to
 `compose.yaml` with these values:
 
 ```dotenv
-DEVLOG_IMAGE=gustmrg/devlog-server:v1.0.0
+DEVLOG_IMAGE=ghcr.io/gustmrg/devlog-server:v1.2.0
 TS_AUTHKEY=<Tailscale node registration key>
 DEVLOG_TOKEN=<random shared token>
 TZ=America/Sao_Paulo
@@ -15,8 +15,9 @@ DEVLOG_DAILY_TARGET_MINUTES=480
 ```
 
 Generate the DevLog token with `openssl rand -hex 32`. Set the image owner
-to the publishing Docker Hub account. Before release, build the matching Git
-revision with `docker build -f apps/server/Dockerfile -t devlog-server:local .`
+to the account that publishes the GitHub Container Registry package. Before
+release, build the matching Git revision with
+`docker build -f apps/server/Dockerfile -t devlog-server:local .`
 and set `DEVLOG_IMAGE=devlog-server:local`.
 
 Run `docker compose config --quiet` and `docker compose up -d`. Inspect

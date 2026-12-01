@@ -8,6 +8,7 @@ import (
 )
 
 func TestCollectionReplay(t *testing.T) {
+	t.Setenv("DEVLOG_WEB", t.TempDir())
 	db, e := openStore(":memory:")
 	if e != nil {
 		t.Fatal(e)

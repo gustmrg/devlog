@@ -4,33 +4,52 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag whose server image to publish (e.g. v1.2.0)
+        required: true
 
 permissions:
   contents: write
+  packages: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   server:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
       - uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/metadata-action@v5
         id: meta
         with:
-          images: ${{ secrets.DOCKERHUB_USERNAME }}/devlog-server
-          tags: type=ref,event=tag
+          images: ghcr.io/${{ github.repository_owner }}/devlog-server
+          flavor: latest=false
+          # A manual run republishes an older tag, so only a tag push moves latest.
+          tags: |
+            type=raw,value=${{ env.TAG }}
+            type=raw,value=latest,enable=${{ github.event_name == 'push' }}
       - uses: docker/build-push-action@v6
         with:
           context: .
           file: apps/server/Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
-          build-args: VERSION=${{ github.ref_name }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: VERSION=${{ env.TAG }}
 
   cli:
+    # GoReleaser fails on a release that already has assets; re-run the tag's run instead.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

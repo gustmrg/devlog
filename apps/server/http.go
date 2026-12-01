@@ -103,6 +103,19 @@ func (a *app) handler() http.Handler {
 				respondError(w, e)
 				return
 			}
+			if d, ok := value.(download); ok {
+				if d.style != "" {
+					d.body, e = polish(r.Context(), d.body, d.style)
+					if e != nil {
+						respondError(w, e)
+						return
+					}
+				}
+				w.Header().Set("Content-Type", d.mime+"; charset=utf-8")
+				w.Header().Set("Content-Disposition", "attachment; filename="+d.name)
+				w.Write([]byte(d.body))
+				return
+			}
 			if c, ok := value.(*http.Cookie); ok {
 				http.SetCookie(w, c)
 				value = nil
@@ -114,7 +127,7 @@ func (a *app) handler() http.Handler {
 		})
 	}
 	register("GET /api/status", 200, func(*sql.Tx, *http.Request) (any, error) {
-		return record{"version": version, "timezone": a.zone.String(), "llm_available": false}, nil
+		return record{"version": version, "timezone": a.zone.String(), "llm_available": os.Getenv("DEVLOG_LLM_KEY") != "" && os.Getenv("DEVLOG_LLM_MODEL") != ""}, nil
 	})
 	register("POST /api/session", 204, func(tx *sql.Tx, r *http.Request) (any, error) {
 		if !strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
@@ -206,6 +219,7 @@ func (a *app) handler() http.Handler {
 			return a.save(tx, entries, "", input, true, now)
 		})
 	}
+	a.reportRoutes(register)
 	mux.Handle("/mcp", a.mcpHandler())
 	register("POST /api/activity", 200, a.ingest)
 	register("GET /api/activity", 200, func(tx *sql.Tx, r *http.Request) (any, error) { return activity(tx, r.URL.Query()) })

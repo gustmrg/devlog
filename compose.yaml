@@ -17,6 +17,10 @@ services:
     network_mode: service:tailscale
     environment:
       DEVLOG_TOKEN: ${DEVLOG_TOKEN:?Set DEVLOG_TOKEN}
+      DEVLOG_LLM_URL: ${DEVLOG_LLM_URL:-}
+      DEVLOG_LLM_MODEL: ${DEVLOG_LLM_MODEL:-}
+      DEVLOG_LLM_KEY: ${DEVLOG_LLM_KEY:-}
+      DEVLOG_DAILY_TARGET_MINUTES: ${DEVLOG_DAILY_TARGET_MINUTES:-480}
       TZ: ${TZ:-UTC}
       DEVLOG_BACKUP_INTERVAL: ${DEVLOG_BACKUP_INTERVAL:-24h}
     volumes:

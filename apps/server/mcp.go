@@ -19,7 +19,7 @@ type arguments struct {
 
 func (a *app) mcpHandler() http.Handler {
 	s := mcp.NewServer(&mcp.Implementation{Name: "devlog", Version: version}, nil)
-	for _, name := range []string{"get_activity", "list_projects", "list_tags", "get_timesheet"} {
+	for _, name := range []string{"get_activity", "list_projects", "list_tags", "get_timesheet", "get_dashboard", "generate_activity_report"} {
 		mcp.AddTool(s, &mcp.Tool{Name: name, Description: name}, func(ctx context.Context, _ *mcp.CallToolRequest, in arguments) (*mcp.CallToolResult, any, error) {
 			tx, e := a.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
 			if e != nil {
@@ -33,6 +33,15 @@ func (a *app) mcpHandler() http.Handler {
 			}
 			var data any
 			switch name {
+			case "get_dashboard", "generate_activity_report":
+				report, err := a.report(tx, q)
+				if err != nil {
+					return nil, nil, err
+				}
+				data = report
+				if name == "generate_activity_report" {
+					data = report.markdown()
+				}
 			case "get_activity":
 				data, e = activity(tx, q)
 			case "get_timesheet":

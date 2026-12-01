@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
-	"os"
 	"regexp"
 	"slices"
 	"sort"
@@ -133,17 +132,6 @@ func ticketPattern() (*regexp.Regexp, error) {
 	return compiled, nil
 }
 
-// deviceName labels this device in collected activity.
-func deviceName() string {
-	if name := strings.TrimSpace(viper.GetString("device.name")); name != "" {
-		return name
-	}
-	if host, err := os.Hostname(); err == nil {
-		return host
-	}
-	return "unknown"
-}
-
 // configList reads a list setting saved as a JSON array or written by hand as
 // a comma-separated string.
 func configList(key string) []string {
@@ -175,4 +163,6 @@ func init() {
 	_ = collectCmd.Flags().MarkHidden("env-file")
 	collectCmd.Flags().String("log-file", "", "Append all output to this file")
 	_ = collectCmd.Flags().MarkHidden("log-file")
+	collectCmd.Flags().Bool("scheduled", false, "Skip the run when the device's collection interval has not passed")
+	_ = collectCmd.Flags().MarkHidden("scheduled")
 }

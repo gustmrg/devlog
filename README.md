@@ -46,12 +46,13 @@ On Windows (PowerShell):
 irm https://raw.githubusercontent.com/gustmrg/devlog/main/scripts/install.ps1 | iex
 ```
 
-Then connect the device to your server and run your first collection:
+To connect a device, open **Devices > Add device** in the web UI and run the
+command it shows on that machine. It installs the CLI, connects it with a
+one-time pairing code, and starts hourly collection. With the CLI already
+installed, run:
 
 ```bash
-devlog setup
-devlog collect --dry-run
-devlog collect
+devlog connect https://devlog.example.ts.net K7QF-29XM
 ```
 
 > Upgrading from v0.7? Read the [v1.0.0 release and upgrade notes](docs/releases/v1.0.0.md) before migrating.

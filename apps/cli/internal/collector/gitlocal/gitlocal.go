@@ -49,7 +49,7 @@ func (c *Collector) Name() string { return "git" }
 
 func (c *Collector) Collect(ctx context.Context, request collector.Request) ([]store.Entry, error) {
 	if len(c.Roots) == 0 {
-		return nil, collector.Skip("no repository roots are configured; run devlog config set collect.git.roots <dir>[,<dir>...]")
+		return nil, collector.Skip("no repository folders are selected for this device in DevLog > Devices")
 	}
 	git := c.git()
 	if _, err := exec.LookPath(git); err != nil {

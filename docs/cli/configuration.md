@@ -1,16 +1,20 @@
 # Collector configuration
 
-Run `devlog setup` to configure a device. Connection credentials live in
-`~/.devlog/server.json`; DEVLOG_URL and DEVLOG_TOKEN override them. Collector
-settings live in `~/.devlog/config.json`. Set individual settings with
-`devlog config set <key> <value>`.
+What a device collects is set in the web UI, on the device's page under
+Devices: the sources (git, claude-code, opencode, github), the repository
+folders, the commit emails, and the collection interval. The CLI reads them
+from the server on every run ([ADR 010](../decisions/010-devices-enrolled-from-the-web-ui.md)).
 
-Select collectors with collect.sources (git, claude-code, opencode, github).
-Set collect.git.roots and collect.git.authorEmails as comma-separated lists.
-Use collect.timezone for the collection day and device.name for the device
-identifier. Assign a unique name to each machine. collect.ticketPattern
-controls ticket extraction. Override the local Claude Code directory with
-collect.claudeCode.path or the opencode executable with collect.opencode.command.
+`devlog connect` saves the server address and the device token in
+`~/.devlog/server.json`; DEVLOG_URL and DEVLOG_TOKEN override them. The token
+belongs to this device only: it cannot sign in to the web UI or use the MCP
+endpoint. Removing the device in the web UI revokes it.
+
+Settings that belong to the machine live in `~/.devlog/config.json`. Set them
+with `devlog config set <key> <value>`. Use collect.timezone for the
+collection day and collect.ticketPattern for ticket extraction. Override the
+local Claude Code directory with collect.claudeCode.path or the opencode
+executable with collect.opencode.command.
 
 GitHub collection uses GITHUB_TOKEN or an authenticated GitHub CLI. Specify
 github.tokenEnvVar to select a different environment variable and

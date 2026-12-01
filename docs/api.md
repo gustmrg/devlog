@@ -11,6 +11,13 @@ report failures as:
 Requests carry `Authorization: Bearer <token>`, or the session cookie from the
 browser. Changes made with a cookie must come from the server's own origin.
 
+There are two kinds of bearer token ([ADR 010](decisions/010-devices-enrolled-from-the-web-ui.md)).
+The admin token (`DEVLOG_TOKEN`) and browser sessions reach every route except
+the device routes. A device token, issued by `POST /pair`, reaches only
+`GET /status`, the timer, `GET /device`, `PUT /device/inventory`, and
+`POST /activity`. A device route called with the admin token returns 403
+`device_token_required`. `POST /pair` takes no credentials.
+
 | Route | Purpose | Phase |
 | --- | --- | --- |
 | `GET /status` | Server version, time zone, and optional LLM availability | 1 |
@@ -24,8 +31,12 @@ browser. Changes made with a cookie must come from the server's own origin.
 | `PATCH /time-entries/{id}`, `DELETE /time-entries/{id}` | Edit or delete an entry | 1 |
 | `GET /timer`, `POST /timer/start`, `POST /timer/stop` | The running timer | 1 |
 | `GET /activity` | Collected activity by date range, project, repo, source, kind, or ticket | 3 |
-| `POST /activity` | Upsert a batch of activity with the device's collector runs | 3 |
-| `GET /devices` | When each device last collected each source | 3 |
+| `POST /activity` | Upsert a batch of activity with the calling device's collector run (device token) | 3 |
+| `GET /devices`, `POST /devices` | List devices with configuration, inventory and collector runs; create one with a pairing code | 6 |
+| `PATCH /devices/{id}`, `DELETE /devices/{id}` | Rename a device or change its configuration; remove it and revoke its token | 6 |
+| `POST /devices/{id}/pairing`, `POST /devices/{id}/rescan` | Issue a new pairing code; ask the device for a new inventory | 6 |
+| `POST /pair` | Exchange a pairing code for a device token (no credentials) | 6 |
+| `GET /device`, `PUT /device/inventory` | The calling device's record and configuration; report what it found (device token) | 6 |
 | `GET /dashboard` | Aggregated time, tag, delivery, and earnings metrics for a date range | 4 |
 | `GET /reports/summary` | Totals for a range, grouped by project, client, ticket, tag, or day, including billable hours and earnings by currency | 4 |
 | `GET /reports/export.csv` | Entries for a range as CSV with tags, billable flag, hourly rate, currency, and amount | 4 |

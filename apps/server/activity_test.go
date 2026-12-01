@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -16,24 +17,38 @@ func TestCollectionReplay(t *testing.T) {
 	defer db.Close()
 	a := app{db, time.UTC, "secret"}
 	h := a.handler()
-	call := func(method, path, body string) string {
+	as := func(token, method, path, body string, status int) string {
 		r := httptest.NewRequest(method, path, strings.NewReader(body))
-		r.Header.Set("Authorization", "Bearer secret")
+		if token != "" {
+			r.Header.Set("Authorization", "Bearer "+token)
+		}
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
-		if w.Code != 200 {
-			t.Fatalf("%d %s", w.Code, w.Body.String())
+		if w.Code != status {
+			t.Fatalf("%s %s: %d %s", method, path, w.Code, w.Body.String())
 		}
 		return w.Body.String()
 	}
-	body := `{"device":"work","collector":"git","coveredTo":"2026-11-20T00:00:00Z","entries":[{"source":"commit:x","description":"change","activity":{"kind":"commit","collector":"git","occurredAt":"2026-11-19T01:00:00Z"}}]}`
-	call("POST", "/api/activity", body)
-	call("POST", "/api/activity", body)
-	if got := call("GET", "/api/activity?kind=commit", ""); strings.Count(got, "commit:x") != 1 {
+	var created struct{ Code string }
+	json.Unmarshal([]byte(as("secret", "POST", "/api/devices", `{"name":"work"}`, 201)), &created)
+	var paired struct{ Token string }
+	json.Unmarshal([]byte(as("", "POST", "/api/pair", `{"code":"`+strings.ToLower(created.Code)+`"}`, 200)), &paired)
+	as("", "POST", "/api/pair", `{"code":"`+created.Code+`"}`, 400)
+	device := paired.Token
+	body := `{"collector":"git","coveredTo":"2026-11-20T00:00:00Z","entries":[{"source":"commit:x","description":"change","activity":{"kind":"commit","collector":"git","occurredAt":"2026-11-19T01:00:00Z"}}]}`
+	as("secret", "POST", "/api/activity", body, 403)
+	as(device, "POST", "/api/activity", body, 200)
+	as(device, "POST", "/api/activity", body, 200)
+	as(device, "GET", "/api/activity", "", 403)
+	if got := as("secret", "GET", "/api/activity?kind=commit", "", 200); strings.Count(got, "commit:x") != 1 {
 		t.Fatal(got)
 	}
-	call("POST", "/api/activity", `{"device":"work","collector":"git","error":"offline"}`)
-	if got := call("GET", "/api/devices", ""); !strings.Contains(got, "2026-11-20") || !strings.Contains(got, "offline") {
+	as(device, "POST", "/api/activity", `{"collector":"git","error":"offline"}`, 200)
+	if got := as(device, "GET", "/api/device", "", 200); !strings.Contains(got, "2026-11-20") || !strings.Contains(got, "offline") {
+		t.Fatal(got)
+	}
+	got := as(device, "PUT", "/api/device/inventory", `{"repositories":["~/projects/a","~/projects/b","~/dotfiles"],"emails":["me@x.dev"],"sources":["git","claude-code","github"]}`, 200)
+	if !strings.Contains(got, `"roots":["~/projects","~/dotfiles"]`) || !strings.Contains(got, `"sources":["git","claude-code"]`) {
 		t.Fatal(got)
 	}
 }

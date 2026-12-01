@@ -32,6 +32,9 @@ type Options struct {
 	Times      []Clock
 	// Weekdays runs the job Monday to Friday only.
 	Weekdays bool
+	// Hourly runs the job every hour, every day, at the minute of the first
+	// time. Weekdays and the hours of Times are ignored.
+	Hourly bool
 	// Args are the DevLog arguments the job runs.
 	Args    []string
 	LogFile string
@@ -186,7 +189,13 @@ func launchdDefinition(opts Options) string {
 		fmt.Fprintf(&args, "    <string>%s</string>\n", html.EscapeString(arg))
 	}
 	var intervals strings.Builder
+	if opts.Hourly {
+		fmt.Fprintf(&intervals, "    <dict>\n      <key>Minute</key><integer>%d</integer>\n    </dict>\n", opts.Times[0].Minute)
+	}
 	for _, clock := range opts.Times {
+		if opts.Hourly {
+			break
+		}
 		if !opts.Weekdays {
 			fmt.Fprintf(&intervals, "    <dict>\n      <key>Hour</key><integer>%d</integer>\n      <key>Minute</key><integer>%d</integer>\n    </dict>\n", clock.Hour, clock.Minute)
 			continue
@@ -251,6 +260,9 @@ func cronDefinition(opts Options) string {
 	days := "*"
 	if opts.Weekdays {
 		days = "1-5"
+	}
+	if opts.Hourly {
+		return fmt.Sprintf("%d * * * * %s >> %s 2>&1", opts.Times[0].Minute, strings.Join(parts, " "), shellQuote(opts.LogFile))
 	}
 	lines := make([]string, 0, len(opts.Times))
 	for _, clock := range opts.Times {
@@ -340,7 +352,13 @@ func taskName(name string) string { return "DevLog " + name }
 // computer was off or asleep.
 func taskDefinition(opts Options) string {
 	var triggers strings.Builder
+	if opts.Hourly {
+		fmt.Fprintf(&triggers, "    <CalendarTrigger>\n      <Repetition>\n        <Interval>PT1H</Interval>\n        <Duration>P1D</Duration>\n        <StopAtDurationEnd>false</StopAtDurationEnd>\n      </Repetition>\n      <StartBoundary>2026-01-01T00:%02d:00</StartBoundary>\n      <Enabled>true</Enabled>\n      <ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>\n    </CalendarTrigger>\n", opts.Times[0].Minute)
+	}
 	for _, clock := range opts.Times {
+		if opts.Hourly {
+			break
+		}
 		schedule := "<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>"
 		if opts.Weekdays {
 			schedule = "<ScheduleByWeek><DaysOfWeek><Monday /><Tuesday /><Wednesday /><Thursday /><Friday /></DaysOfWeek><WeeksInterval>1</WeeksInterval></ScheduleByWeek>"

@@ -23,8 +23,8 @@ Run `docker compose config --quiet` and `docker compose up -d`. Inspect
 `docker compose logs tailscale devlog` for registration and startup. From a
 tailnet device, open the HTTPS name assigned to the devlog node and sign in.
 Create a project, start and stop a timer, then confirm the entry on the Day
-page. Configure each collector with `devlog setup` and check the Devices page
-after collection. No public port or reverse proxy route is required.
+page. Add each collecting machine from Devices > Add device and run the
+command it shows there ([device setup](cli/devices.md)). No public port or reverse proxy route is required.
 
 Optional OpenAI-compatible synthesis uses `DEVLOG_LLM_URL` (API base),
 `DEVLOG_LLM_MODEL`, and `DEVLOG_LLM_KEY`. An explicit polish request sends

@@ -11,7 +11,6 @@ import (
 )
 
 type batch struct {
-	Device    string
 	Collector string
 	CoveredTo time.Time
 	Error     string
@@ -21,7 +20,7 @@ type batch struct {
 
 func (a *app) ingest(tx *sql.Tx, r *http.Request) (any, error) {
 	var b batch
-	if e := json.NewDecoder(r.Body).Decode(&b); e != nil || b.Device == "" || b.Collector == "" {
+	if e := json.NewDecoder(r.Body).Decode(&b); e != nil || b.Collector == "" {
 		return nil, invalid("invalid collection batch")
 	}
 	for _, entry := range b.Entries {
@@ -54,24 +53,8 @@ func (a *app) ingest(tx *sql.Tx, r *http.Request) (any, error) {
 	if b.Error == "" && b.Skipped == "" && !b.CoveredTo.IsZero() {
 		covered = b.CoveredTo.UTC().Format(stamp)
 	}
-	_, e := tx.Exec("INSERT INTO collector_runs VALUES(?,?,?,?,?) ON CONFLICT(device,collector) DO UPDATE SET last_run=excluded.last_run,covered_to=max(covered_to,excluded.covered_to),detail=excluded.detail", b.Device, b.Collector, time.Now().UTC().Format(stamp), covered, string(detail))
+	_, e := tx.Exec("INSERT INTO collector_runs VALUES(?,?,?,?,?) ON CONFLICT(device,collector) DO UPDATE SET last_run=excluded.last_run,covered_to=max(covered_to,excluded.covered_to),detail=excluded.detail", deviceOf(r), b.Collector, time.Now().UTC().Format(stamp), covered, string(detail))
 	return record{"received": len(b.Entries)}, e
-}
-func devices(tx *sql.Tx, r *http.Request) (any, error) {
-	rows, e := tx.Query("SELECT device,collector,last_run,covered_to,detail FROM collector_runs ORDER BY device,collector")
-	if e != nil {
-		return nil, e
-	}
-	defer rows.Close()
-	out := []record{}
-	for rows.Next() {
-		var d, c, last, to, detail string
-		if e = rows.Scan(&d, &c, &last, &to, &detail); e != nil {
-			return nil, e
-		}
-		out = append(out, record{"device": d, "collector": c, "last_run": last, "covered_to": to, "detail": json.RawMessage(detail)})
-	}
-	return out, rows.Err()
 }
 
 type event struct {

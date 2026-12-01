@@ -56,7 +56,7 @@ type exportedSession struct {
 
 func (c *Collector) Collect(ctx context.Context, request collector.Request) ([]store.Entry, error) {
 	if len(c.Roots) == 0 {
-		return nil, collector.Skip("opencode lists sessions per project; run devlog config set collect.git.roots <dir>[,<dir>...]")
+		return nil, collector.Skip("opencode lists sessions per project; select repository folders for this device in DevLog > Devices")
 	}
 	run := c.run
 	if run == nil {

@@ -11,13 +11,13 @@ sends it to the server, and starts and stops the timer. See the
 On macOS or Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/gustmrg/devlog/main/apps/cli/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/gustmrg/devlog/main/scripts/install.sh | sh
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/gustmrg/devlog/main/apps/cli/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/gustmrg/devlog/main/scripts/install.ps1 | iex
 ```
 
 The installers verify the release checksum. Then configure the device, one

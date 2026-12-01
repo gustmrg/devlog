@@ -17,12 +17,15 @@ On Windows, in PowerShell:
 irm https://raw.githubusercontent.com/gustmrg/devlog/main/scripts/install.ps1 | iex
 ```
 
-The installers verify the release checksum. Then configure the device, one
-question at a time:
+The installers verify the release checksum. Then connect the device with a
+pairing code from DevLog > Devices > Add device, which also shows a single
+command that installs and connects:
 
 ```bash
-devlog setup
+devlog connect https://devlog.example.ts.net K7QF-29XM
 ```
+
+What the device collects is configured on its page in the web UI.
 
 ## Quick start
 

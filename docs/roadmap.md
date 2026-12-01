@@ -33,7 +33,7 @@ both tracked time and collected activity. v1.0.0 breaks compatibility with v0.7
   and repository mappings), tags, time entries (with tickets, tags, and
   `billable`), and the timer.
 - Dockerfile and a Compose file with the Tailscale container; the image is
-  published to Docker Hub on release.
+  published to the GitHub Container Registry on release.
 - Scheduled database backup (`VACUUM INTO`).
 - CI job for the server.
 

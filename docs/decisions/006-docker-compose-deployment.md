@@ -1,6 +1,6 @@
 # ADR 006: Docker Compose deployment
 
-- Status: Accepted
+- Status: Accepted; the image registry is superseded by [ADR 011](011-server-image-on-ghcr.md)
 - Date: 2026-11-16
 - Scope: How the server is packaged, published, and run on the droplet
 - Related: [ADR 002](002-private-access-over-tailscale.md), [ADR 003](003-sqlite-storage.md)

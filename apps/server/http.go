@@ -11,6 +11,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -203,6 +204,16 @@ func (a *app) handler() http.Handler {
 				return nil, e
 			}
 			return a.save(tx, entries, "", input, true, now)
+		})
+	}
+	if dir := os.Getenv("DEVLOG_WEB"); dir != "" {
+		mux.Handle("GET /assets/", http.FileServer(http.Dir(dir)))
+		mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+			if strings.HasPrefix(r.URL.Path, "/api/") {
+				http.NotFound(w, r)
+				return
+			}
+			http.ServeFile(w, r, dir+"/index.html")
 		})
 	}
 	return mux

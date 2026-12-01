@@ -16,7 +16,7 @@ In the repository root, set `TS_AUTHKEY`, `DEVLOG_TOKEN`, and `TZ` in the
 environment. Enable HTTPS for the tailnet and run `docker compose up -d`.
 Compose uses `gustmrg/devlog-server:latest` by default. Set `DEVLOG_IMAGE`
 to select another account or a specific release tag. Before the first image
-release, build it locally with `docker build -t gustmrg/devlog-server:latest apps/server`.
+release, build it locally with `docker build -f apps/server/Dockerfile -t gustmrg/devlog-server:latest .`.
 The Tailscale sidecar serves the API over HTTPS using the device's tailnet name.
 
 The database lives in the `devlog-data` volume. Every 24 hours the server

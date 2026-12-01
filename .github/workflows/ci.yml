@@ -23,7 +23,16 @@ jobs:
           cache-dependency-path: apps/server/go.sum
       - run: go vet ./...
       - run: go test -race ./...
-      - run: docker build .
+      - run: docker build -f apps/server/Dockerfile ../..
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+        working-directory: apps/web
 
   cli:
     strategy:

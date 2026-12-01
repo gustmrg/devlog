@@ -24,7 +24,8 @@ jobs:
           tags: type=ref,event=tag
       - uses: docker/build-push-action@v6
         with:
-          context: apps/server
+          context: .
+          file: apps/server/Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           build-args: VERSION=${{ github.ref_name }}

@@ -12,6 +12,8 @@ import (
 	"time"
 )
 
+type descriptionDraft string
+
 func validStyle(s string) bool {
 	switch s {
 	case "concise", "detailed", "formal", "impersonal":

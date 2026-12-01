@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"sort"
 	"time"
 
 	"devlog/internal/collector"
@@ -15,6 +16,7 @@ import (
 // Day is a session's activity on one calendar day.
 type Day struct {
 	First, Last time.Time
+	points      []time.Time
 	// Prompts counts the messages the person sent.
 	Prompts int
 	Dir     string
@@ -23,6 +25,7 @@ type Day struct {
 
 // Add extends the day to include t.
 func (d *Day) Add(t time.Time) {
+	d.points = append(d.points, t)
 	if d.First.IsZero() || t.Before(d.First) {
 		d.First = t
 	}
@@ -67,13 +70,22 @@ func Entry(tool, toolName, id, day, title string, activity Day, repo gitlocal.Re
 	if project == "" && activity.Dir != "" {
 		project = filepath.Base(activity.Dir)
 	}
+	sort.Slice(activity.points, func(i, j int) bool { return activity.points[i].Before(activity.points[j]) })
+	var spans []store.Span
+	for _, t := range activity.points {
+		if len(spans) == 0 || t.Sub(spans[len(spans)-1].End) > 30*time.Minute {
+			spans = append(spans, store.Span{Start: t, End: t})
+		} else {
+			spans[len(spans)-1].End = t
+		}
+	}
 	entry := store.Entry{
 		Project:     project,
 		Description: title,
 		Tags:        []string{tool, "session"},
 		Source:      fmt.Sprintf("%s:session:%s:%s", tool, id, day),
 		Activity: &store.Activity{
-			Kind:       store.KindSession,
+			Kind: store.KindSession, Intervals: spans,
 			Collector:  tool,
 			OccurredAt: activity.First,
 			Repo:       repo.Name,

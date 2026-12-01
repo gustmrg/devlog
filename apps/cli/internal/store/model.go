@@ -16,7 +16,12 @@ const (
 
 // Activity describes when and where a collected entry happened. Manually
 // added entries have none.
+type Span struct {
+	Start time.Time `json:"start"`
+	End   time.Time `json:"end"`
+}
 type Activity struct {
+	Intervals  []Span     `json:"intervals,omitempty"`
 	Kind       string     `json:"kind"`
 	Collector  string     `json:"collector"`
 	OccurredAt time.Time  `json:"occurredAt"`

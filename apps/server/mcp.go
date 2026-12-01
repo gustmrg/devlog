@@ -8,6 +8,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"net/http"
 	"net/url"
+	"time"
 )
 
 type arguments struct {
@@ -19,7 +20,7 @@ type arguments struct {
 
 func (a *app) mcpHandler() http.Handler {
 	s := mcp.NewServer(&mcp.Implementation{Name: "devlog", Version: version}, nil)
-	for _, name := range []string{"get_activity", "list_projects", "list_tags", "get_timesheet", "get_dashboard", "generate_activity_report"} {
+	for _, name := range []string{"get_activity", "list_projects", "list_tags", "get_timesheet", "get_dashboard", "generate_activity_report", "suggest_time_entries"} {
 		mcp.AddTool(s, &mcp.Tool{Name: name, Description: name}, func(ctx context.Context, _ *mcp.CallToolRequest, in arguments) (*mcp.CallToolResult, any, error) {
 			tx, e := a.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
 			if e != nil {
@@ -42,6 +43,8 @@ func (a *app) mcpHandler() http.Handler {
 				if name == "generate_activity_report" {
 					data = report.markdown()
 				}
+			case "suggest_time_entries":
+				data, e = a.suggestions(tx, in.Date)
 			case "get_activity":
 				data, e = activity(tx, q)
 			case "get_timesheet":
@@ -58,6 +61,26 @@ func (a *app) mcpHandler() http.Handler {
 			return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(b)}}}, nil, e
 		})
 	}
+	mcp.AddTool(s, &mcp.Tool{Name: "save_time_entry", Description: "Save an entry approved by the user"}, func(ctx context.Context, _ *mcp.CallToolRequest, in struct {
+		Description string   `json:"description"`
+		Start       string   `json:"start_at"`
+		End         string   `json:"end_at"`
+		Project     *string  `json:"project_id,omitempty"`
+		Tickets     []string `json:"tickets,omitempty"`
+		Billable    *bool    `json:"billable,omitempty"`
+	}) (*mcp.CallToolResult, any, error) { tx, e := a.db.BeginTx(ctx, nil); if e != nil {
+		return nil, nil, e
+	}; defer tx.Rollback(); input := record{"description": in.Description, "start_at": in.Start, "end_at": in.End}; if in.Project != nil {
+		input["project_id"] = *in.Project
+	}; if in.Billable != nil {
+		input["billable"] = *in.Billable
+	}; keys := []any{}; for _, k := range in.Tickets {
+		keys = append(keys, k)
+	}; input["tickets"] = keys; v, e := a.save(tx, entries, "", input, false, time.Now().UTC()); if e != nil {
+		return nil, nil, e
+	}; if e = tx.Commit(); e != nil {
+		return nil, nil, e
+	}; return nil, v, nil })
 	h := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s }, &mcp.StreamableHTTPOptions{Stateless: true})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if subtle.ConstantTimeCompare(digest(r.Header.Get("Authorization")), digest("Bearer "+a.token)) != 1 {

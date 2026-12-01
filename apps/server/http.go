@@ -103,6 +103,14 @@ func (a *app) handler() http.Handler {
 				respondError(w, e)
 				return
 			}
+			if draft, ok := value.(descriptionDraft); ok {
+				v, err := polish(r.Context(), string(draft), "concise")
+				if err != nil {
+					respondError(w, err)
+					return
+				}
+				value = record{"description": v}
+			}
 			if d, ok := value.(download); ok {
 				if d.style != "" {
 					d.body, e = polish(r.Context(), d.body, d.style)
@@ -219,6 +227,14 @@ func (a *app) handler() http.Handler {
 			return a.save(tx, entries, "", input, true, now)
 		})
 	}
+	register("GET /api/suggestions", 200, func(tx *sql.Tx, r *http.Request) (any, error) { return a.suggestions(tx, r.URL.Query().Get("date")) })
+	register("POST /api/suggestions/description", 200, func(tx *sql.Tx, r *http.Request) (any, error) {
+		in, e := decode(r)
+		if e != nil {
+			return nil, e
+		}
+		return descriptionDraft(str(in["description"])), nil
+	})
 	a.reportRoutes(register)
 	mux.Handle("/mcp", a.mcpHandler())
 	register("POST /api/activity", 200, a.ingest)

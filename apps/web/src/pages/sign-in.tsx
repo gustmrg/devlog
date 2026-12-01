@@ -6,8 +6,8 @@ import {
   EyeOff,
   FileText,
   LogIn,
-  Timer,
 } from "lucide-react";
+import { DevLogIcon } from "@/components/devlog-icon";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { themes, useTheme } from "@/lib/theme";
@@ -26,7 +26,7 @@ function Logo({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
       <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground ring-1 ring-white/20">
-        <Timer className="size-5" />
+        <DevLogIcon className="size-5" />
       </div>
       <span className="text-lg font-semibold">DevLog</span>
     </div>

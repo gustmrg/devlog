@@ -9,9 +9,9 @@ import {
   LogOut,
   MonitorSmartphone,
   Tag,
-  Timer,
   type LucideIcon,
 } from "lucide-react";
+import { DevLogIcon } from "@/components/devlog-icon";
 import {
   Sidebar,
   SidebarContent,
@@ -74,7 +74,7 @@ export function AppSidebar({
             <SidebarMenuButton size="lg" asChild>
               <NavLink to="/" onClick={() => setOpenMobile(false)}>
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <Timer className="size-4" />
+                  <DevLogIcon className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left leading-tight">
                   <span className="truncate font-semibold">DevLog</span>

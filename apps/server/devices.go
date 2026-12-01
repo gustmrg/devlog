@@ -214,7 +214,7 @@ func (a *app) deviceRoutes(register func(string, int, endpoint)) {
 		if e != nil {
 			return nil, e
 		}
-		d["code"] = pairing["code"]
+		d["code"], d["code_expires_at"] = pairing["code"], pairing["code_expires_at"]
 		return d, nil
 	})
 	register("POST /api/devices/{id}/pairing", 200, func(tx *sql.Tx, r *http.Request) (any, error) {

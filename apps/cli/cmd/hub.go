@@ -97,9 +97,28 @@ func (c credentials) request(ctx context.Context, method, path string, body, out
 	}
 	return nil
 }
+
+// serverURL accepts the address people copy from the browser or from an MCP
+// client and keeps only the base the API paths are added to.
+func serverURL(s string) string {
+	s = strings.TrimRight(strings.TrimSpace(s), "/")
+	for _, suffix := range []string{"/mcp", "/api"} {
+		s = strings.TrimSuffix(s, suffix)
+	}
+	return s
+}
 func saveLogin(ctx context.Context, c credentials) error {
-	if e := c.request(ctx, "GET", "status", nil, nil); e != nil {
+	c.URL = serverURL(c.URL)
+	var status struct{ Version string }
+	if e := c.request(ctx, "GET", "status", nil, &status); e != nil {
+		var syntax *json.SyntaxError
+		if errors.As(e, &syntax) {
+			return fmt.Errorf("%s is not a DevLog server: use the address of the DevLog web app", c.URL)
+		}
 		return e
+	}
+	if status.Version == "" {
+		return fmt.Errorf("%s is not a DevLog server: use the address of the DevLog web app", c.URL)
 	}
 	dir, e := configDir()
 	if e != nil {

@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"bufio"
+	"devlog/internal/scheduler"
 	"fmt"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -33,6 +34,7 @@ func setup(cmd *cobra.Command, _ []string) error {
 	if e != nil {
 		return e
 	}
+	c.URL = serverURL(c.URL)
 	if oldURL != c.URL {
 		c.Token = os.Getenv("DEVLOG_TOKEN")
 	}
@@ -83,6 +85,22 @@ func setup(cmd *cobra.Command, _ []string) error {
 		return e
 	}
 	fmt.Fprintln(cmd.OutOrStdout(), "Device configured.")
+	at, e := prompt("Collect automatically at (HH:MM, comma-separated; none to skip)", "12:15,18:15")
+	if e != nil {
+		return e
+	}
+	if strings.EqualFold(at, "none") {
+		return nil
+	}
+	times, e := scheduler.ParseTimes(at)
+	if e != nil {
+		return e
+	}
+	installedAt, logFile, e := installSchedule("collect", times, true, []string{"collect"}, "")
+	if e != nil {
+		return fmt.Errorf("could not install automatic collection: %w", e)
+	}
+	fmt.Fprintf(cmd.OutOrStdout(), "Automatic collection installed on weekdays (%s). Logs: %s\n", installedAt, logFile)
 	return nil
 }
 func init() {

@@ -55,8 +55,12 @@ try {
     }
 
     Write-Host "Installed DevLog v$Version to $(Join-Path $InstallDir $Binary)"
-    if (-not (Test-Path (Join-Path $HOME '.devlog\config.json'))) {
-        Write-Host "Next step: run 'devlog setup' to configure DevLog on this device."
+    # The web app's "Add device" command sets these to connect right away.
+    if ($env:DEVLOG_SERVER -and $env:DEVLOG_PAIRING_CODE) {
+        & (Join-Path $InstallDir $Binary) connect $env:DEVLOG_SERVER $env:DEVLOG_PAIRING_CODE
+    }
+    elseif (-not (Test-Path (Join-Path $HOME '.devlog\server.json'))) {
+        Write-Host "Next step: in the DevLog web app, open Devices > Add device and run the command it shows."
     }
 }
 finally {

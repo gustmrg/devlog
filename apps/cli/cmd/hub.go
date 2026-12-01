@@ -61,13 +61,19 @@ func loadCredentials() (credentials, error) {
 	}
 	return c, nil
 }
+
+var errNotConnected = errors.New("this device is not connected; in DevLog open Devices > Add device and run the command it shows")
+
 func (c credentials) request(ctx context.Context, method, path string, body, out any) error {
+	if c.URL == "" {
+		return errNotConnected
+	}
 	u, e := url.Parse(c.URL)
 	if e != nil || u.Host == "" || u.User != nil || (u.Scheme != "https" && !(u.Scheme == "http" && (u.Hostname() == "localhost" || u.Hostname() == "127.0.0.1"))) {
-		return fmt.Errorf("configure an HTTPS server with devlog login")
+		return fmt.Errorf("%s is not an HTTPS address", c.URL)
 	}
-	if c.Token == "" {
-		return fmt.Errorf("missing access token")
+	if c.Token == "" && path != "pair" {
+		return errNotConnected
 	}
 	var buf bytes.Buffer
 	if body != nil {
@@ -79,7 +85,9 @@ func (c credentials) request(ctx context.Context, method, path string, body, out
 	if e != nil {
 		return e
 	}
-	r.Header.Set("Authorization", "Bearer "+c.Token)
+	if c.Token != "" {
+		r.Header.Set("Authorization", "Bearer "+c.Token)
+	}
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("X-Devlog-Version", versionInfo)
 	client := http.Client{Timeout: 60 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
@@ -89,7 +97,16 @@ func (c credentials) request(ctx context.Context, method, path string, body, out
 	}
 	defer res.Body.Close()
 	if res.StatusCode/100 != 2 {
+		var problem struct {
+			Error struct{ Code, Message string }
+		}
 		data, _ := io.ReadAll(io.LimitReader(res.Body, 1024))
+		if json.Unmarshal(data, &problem) == nil && problem.Error.Message != "" {
+			if problem.Error.Code == "unauthorized" {
+				return fmt.Errorf("the server no longer accepts this device; connect it again from DevLog > Devices")
+			}
+			return errors.New(problem.Error.Message)
+		}
 		return fmt.Errorf("server %s: %s", res.Status, data)
 	}
 	if out != nil {
@@ -107,19 +124,7 @@ func serverURL(s string) string {
 	}
 	return s
 }
-func saveLogin(ctx context.Context, c credentials) error {
-	c.URL = serverURL(c.URL)
-	var status struct{ Version string }
-	if e := c.request(ctx, "GET", "status", nil, &status); e != nil {
-		var syntax *json.SyntaxError
-		if errors.As(e, &syntax) {
-			return fmt.Errorf("%s is not a DevLog server: use the address of the DevLog web app", c.URL)
-		}
-		return e
-	}
-	if status.Version == "" {
-		return fmt.Errorf("%s is not a DevLog server: use the address of the DevLog web app", c.URL)
-	}
+func saveCredentials(c credentials) error {
 	dir, e := configDir()
 	if e != nil {
 		return e
@@ -141,16 +146,6 @@ func saveLogin(ctx context.Context, c credentials) error {
 	return os.Rename(f.Name(), filepath.Join(dir, "server.json"))
 }
 func init() {
-	RootCmd.AddCommand(&cobra.Command{Use: "login <server-url>", Short: "Connect using DEVLOG_TOKEN or a token on stdin", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		token := os.Getenv("DEVLOG_TOKEN")
-		if token == "" {
-			fmt.Fprint(cmd.ErrOrStderr(), "Access token: ")
-			if _, e := fmt.Fscanln(cmd.InOrStdin(), &token); e != nil {
-				return e
-			}
-		}
-		return saveLogin(cmd.Context(), credentials{args[0], token})
-	}})
 	for _, name := range []string{"start", "stop", "status"} {
 		c := &cobra.Command{Use: name, Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error {
 			auth, e := loadCredentials()
@@ -184,6 +179,24 @@ func init() {
 		RootCmd.AddCommand(c)
 	}
 }
+
+// dueSlack lets an hourly job that starts a little earlier than the previous
+// one still count as an hour later.
+const dueSlack = 10 * time.Minute
+
+// due reports whether the device's interval has passed since its last
+// collection.
+func (d device) due(now time.Time) bool {
+	var last time.Time
+	for _, r := range d.Runs {
+		if t, e := time.Parse(time.RFC3339Nano, r.LastRun); e == nil && t.After(last) {
+			last = t
+		}
+	}
+	interval := time.Duration(max(d.Config.IntervalHours, 1)) * time.Hour
+	return last.IsZero() || now.Sub(last) >= interval-dueSlack
+}
+
 func runCollect(cmd *cobra.Command, _ []string) error {
 	flags := cmd.Flags()
 	if path, _ := flags.GetString("log-file"); path != "" {
@@ -204,7 +217,31 @@ func runCollect(cmd *cobra.Command, _ []string) error {
 	if e != nil {
 		return e
 	}
+	auth, e := loadCredentials()
+	if e != nil {
+		return e
+	}
+	var d device
+	if e = auth.request(cmd.Context(), "GET", "device", nil, &d); e != nil {
+		return e
+	}
+	if d.inventoryStale(time.Now()) {
+		if d, e = sendInventory(cmd.Context(), auth); e != nil {
+			return e
+		}
+	}
+	if scheduled, _ := flags.GetBool("scheduled"); scheduled && !d.due(time.Now()) {
+		fmt.Fprintln(cmd.OutOrStdout(), "Collection is not due yet.")
+		return nil
+	}
 	sources, _ := flags.GetStringSlice("sources")
+	if len(sources) == 0 && len(d.Config.Sources) == 0 {
+		fmt.Fprintln(cmd.OutOrStdout(), "No sources are enabled for this device. Choose them in DevLog > Devices.")
+		return nil
+	}
+	viper.Set("collect.sources", d.Config.Sources)
+	viper.Set("collect.git.roots", d.Config.Roots)
+	viper.Set("collect.git.authoremails", d.Config.AuthorEmails)
 	cs, e := configuredCollectors(sources)
 	if e != nil {
 		return e
@@ -213,29 +250,15 @@ func runCollect(cmd *cobra.Command, _ []string) error {
 	if e != nil {
 		return e
 	}
-	auth, e := loadCredentials()
-	if e != nil {
-		return e
-	}
 	dry, _ := flags.GetBool("dry-run")
-	device := deviceName()
-	var runs []struct {
-		Device, Collector string
-		To                string `json:"covered_to"`
-	}
 	auto := !flags.Changed("date") && !flags.Changed("from") && !dry
-	if auto {
-		if e := auth.request(cmd.Context(), "GET", "devices", nil, &runs); e != nil {
-			return e
-		}
-	}
 	var failures []error
 	for _, c := range cs {
 		window := base
 		if auto {
-			for _, r := range runs {
-				if r.Device == device && r.Collector == c.Name() {
-					t, e := time.Parse(time.RFC3339Nano, r.To)
+			for _, r := range d.Runs {
+				if r.Collector == c.Name() {
+					t, e := time.Parse(time.RFC3339Nano, r.CoveredTo)
 					if e == nil && t.Before(window.From) {
 						window.From = collector.DayWindow(t.In(loc), loc).From
 					}
@@ -248,17 +271,17 @@ func runCollect(cmd *cobra.Command, _ []string) error {
 			if covered.After(day.To) {
 				covered = day.To
 			}
-			res := collector.Run(cmd.Context(), []collector.Collector{c}, day, collector.Options{DeviceID: device, DeviceName: device, Tickets: pattern})[0]
+			res := collector.Run(cmd.Context(), []collector.Collector{c}, day, collector.Options{DeviceID: d.ID, DeviceName: d.Name, Tickets: pattern})[0]
 			msg := ""
 			if res.Err != nil {
 				msg = res.Err.Error()
 				failures = append(failures, res.Err)
 			}
 			payload := struct {
-				Device, Collector, Error, Skipped string
-				CoveredTo                         time.Time
-				Entries                           []store.Entry
-			}{device, c.Name(), msg, res.Skipped, covered, res.Entries}
+				Collector, Error, Skipped string
+				CoveredTo                 time.Time
+				Entries                   []store.Entry
+			}{c.Name(), msg, res.Skipped, covered, res.Entries}
 			if !dry {
 				if e := auth.request(cmd.Context(), "POST", "activity", payload, nil); e != nil {
 					return e

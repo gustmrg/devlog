@@ -122,6 +122,9 @@ fi
 
 printf 'Installed DevLog %s at %s\n' "$release_tag" "$binary_path"
 
-if [ -z "${HOME:-}" ] || [ ! -f "$HOME/.devlog/config.json" ]; then
-    printf '%s\n' "Next step: run 'devlog setup' to configure DevLog on this device."
+# The web app's "Add device" command sets these to connect right away.
+if [ -n "${DEVLOG_SERVER:-}" ] && [ -n "${DEVLOG_PAIRING_CODE:-}" ]; then
+    "$binary_path" connect "$DEVLOG_SERVER" "$DEVLOG_PAIRING_CODE"
+elif [ -z "${HOME:-}" ] || [ ! -f "$HOME/.devlog/server.json" ]; then
+    printf '%s\n' "Next step: in the DevLog web app, open Devices > Add device and run the command it shows."
 fi

@@ -9,7 +9,8 @@ import (
 	"strings"
 )
 
-func installSchedule(name string, times []scheduler.Clock, weekdays bool, args []string, envFile string) (string, string, error) {
+// installSchedule runs devlog with args every hour at minute.
+func installSchedule(name string, minute int, args []string, envFile string) (string, string, error) {
 	executable, err := os.Executable()
 	if err != nil {
 		return "", "", fmt.Errorf("could not locate the DevLog executable: %w", err)
@@ -36,8 +37,8 @@ func installSchedule(name string, times []scheduler.Clock, weekdays bool, args [
 	installedAt, err := scheduler.Install(scheduler.Options{
 		Name:       name,
 		Executable: executable,
-		Times:      times,
-		Weekdays:   weekdays,
+		Times:      []scheduler.Clock{{Minute: minute}},
+		Hourly:     true,
 		Args:       args,
 		LogFile:    logFile,
 	})

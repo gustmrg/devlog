@@ -1,15 +1,15 @@
 # DevLog
 
 ![Latest Release](https://img.shields.io/github/v/release/gustmrg/devlog)
-![License](https://img.shields.io/github/license/gustmrg/devlog)
+![License](https://img.shields.io/license/gustmrg/devlog)
 
-A self-hosted personal time tracker for developers. Log your hours from the
-browser or the terminal, see them by project and ticket, and optionally let
-DevLog collect your Git and coding-agent activity to suggest time entries.
+A self-hosted personal hub for developers to collect development activity,
+track time by project and category, explore personal development metrics,
+calculate billable earnings, and generate activity and timesheet reports.
 
-> DevLog is moving from a command-line activity log (v0.7) to the time tracker
-> described in the [docs](docs/). Only the CLI is released today; see the
-> [roadmap](docs/roadmap.md).
+> DevLog is moving from a command-line activity log (v0.7) to the v1
+> architecture described in the [docs](docs/). Only the CLI is released today;
+> see the [roadmap](docs/roadmap.md).
 
 ## Apps
 
@@ -23,6 +23,8 @@ DevLog collect your Git and coding-agent activity to suggest time entries.
 
 - [Architecture](docs/architecture.md)
 - [Features](docs/features.md)
+- [Data model](docs/data-model.md)
+- [API](docs/api.md)
 - [Roadmap](docs/roadmap.md)
 - [Architecture decisions](docs/decisions/)
 - [CLI reference](docs/cli/commands.md)

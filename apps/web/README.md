@@ -1,9 +1,11 @@
 # DevLog web
 
-Planned. The browser UI for logging time, running the timer, managing
-projects, and reading reports. Built with Vite, React, TypeScript, Zod, and
-shadcn/ui, and served by the [DevLog server](../server/) from the same origin
-as the API.
+Planned. The browser UI for tracking time and running the timer, browsing
+collected activity, managing projects, rates, and tags, inspecting the
+development metrics dashboard, calculating billable earnings, and generating
+timesheet and Markdown activity reports. Built with Vite, React, TypeScript,
+Zod, and shadcn/ui, and served by the [DevLog server](../server/) from the same
+origin as the API.
 
 - [Features](../../docs/features.md)
 - [Architecture](../../docs/architecture.md)

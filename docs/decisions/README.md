@@ -5,7 +5,7 @@ is not edited once accepted; a later record supersedes it.
 
 | ADR | Decision | Status |
 | --- | --- | --- |
-| [001](001-personal-time-tracker.md) | A personal time tracker | Accepted |
+| [001](001-personal-time-tracker.md) | A personal time tracker | Superseded by [009](009-personal-dev-hub.md) |
 | [002](002-private-access-over-tailscale.md) | Private access over Tailscale | Accepted |
 | [003](003-sqlite-storage.md) | SQLite storage | Accepted |
 | [004](004-monorepo-with-apps.md) | One repository with an apps folder | Accepted |
@@ -13,3 +13,4 @@ is not edited once accepted; a later record supersedes it.
 | [006](006-docker-compose-deployment.md) | Docker Compose deployment | Accepted |
 | [007](007-collection-on-devices.md) | Collection runs on the user's devices | Accepted |
 | [008](008-web-ui-served-by-server.md) | The server serves the web UI | Proposed |
+| [009](009-personal-dev-hub.md) | Personal activity, time, metrics, and earnings hub | Accepted |

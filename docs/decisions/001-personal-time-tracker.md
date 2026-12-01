@@ -1,6 +1,6 @@
 # ADR 001: A personal time tracker
 
-- Status: Accepted
+- Status: Superseded by [ADR 009](009-personal-dev-hub.md)
 - Date: 2026-11-16
 - Scope: What DevLog is for and what it leaves out
 - Related: [features](../features.md), [roadmap](../roadmap.md)

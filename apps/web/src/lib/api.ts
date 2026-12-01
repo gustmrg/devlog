@@ -35,3 +35,8 @@ export function today(zone: string) {
     dateStyle: "short",
   }).format(new Date());
 }
+export function duration(minutes: number) {
+  const h = Math.floor(minutes / 60),
+    m = Math.round(minutes % 60);
+  return h ? h + "h " + String(m).padStart(2, "0") + "m" : m + "m";
+}

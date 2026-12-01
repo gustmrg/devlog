@@ -97,12 +97,16 @@ export function AppSidebar({
                   <SidebarMenuItem key={item.to}>
                     <SidebarMenuButton
                       asChild
-                      isActive={pathname === item.to}
+                      isActive={
+                        item.to === "/"
+                          ? pathname === "/"
+                          : pathname.startsWith(item.to)
+                      }
                       tooltip={item.title}
                     >
                       <NavLink
                         to={item.to}
-                        end
+                        end={item.to === "/"}
                         onClick={() => setOpenMobile(false)}
                       >
                         <item.icon />

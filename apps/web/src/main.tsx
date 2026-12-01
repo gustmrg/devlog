@@ -14,14 +14,18 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Day } from "@/pages/day";
 import { Catalog } from "@/pages/catalog";
 import { Feed } from "@/pages/feed";
+import { Devices } from "@/pages/devices";
+import { DeviceDetail } from "@/pages/device";
 import { Reports } from "@/pages/reports";
 import { SignIn } from "@/pages/sign-in";
 import "./index.css";
 
 function Breadcrumb() {
   const { pathname } = useLocation();
-  const group = navigation.find((g) => g.items.some((i) => i.to === pathname));
-  const item = group?.items.find((i) => i.to === pathname);
+  const matches = (to: string) =>
+    to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(to + "/");
+  const group = navigation.find((g) => g.items.some((i) => matches(i.to)));
+  const item = group?.items.find((i) => matches(i.to));
   if (!group || !item) return null;
   return (
     <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -77,7 +81,8 @@ function App() {
                 element={<Reports zone={zone} dashboard={false} />}
               />
               <Route path="/activity" element={<Feed />} />
-              <Route path="/devices" element={<Feed devices />} />
+              <Route path="/devices" element={<Devices />} />
+              <Route path="/devices/:id" element={<DeviceDetail />} />
               <Route path="/" element={<Day zone={zone} />} />
               {(["projects", "tags"] as const).map((k) => (
                 <Route

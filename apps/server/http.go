@@ -43,26 +43,63 @@ var denied = problem{401, "unauthorized", "valid credentials required"}
 
 const cookieName = "__Host-devlog"
 
-func (a *app) authorize(tx *sql.Tx, r *http.Request) error {
+// access says which credentials a route takes. Routes are adminOnly unless
+// listed in routeAccess.
+type access int
+
+const (
+	adminOnly access = iota
+	anyClient
+	deviceOnly
+	public
+)
+
+var routeAccess = map[string]access{
+	"GET /api/status":           anyClient,
+	"GET /api/timer":            anyClient,
+	"POST /api/timer/start":     anyClient,
+	"POST /api/timer/stop":      anyClient,
+	"POST /api/activity":        deviceOnly,
+	"GET /api/device":           deviceOnly,
+	"PUT /api/device/inventory": deviceOnly,
+	"POST /api/pair":            public,
+}
+
+// authorize returns the device the request comes from, or "" for the admin
+// token and browser sessions.
+func (a *app) authorize(tx *sql.Tx, r *http.Request) (string, error) {
 	if h := r.Header.Get("Authorization"); h != "" {
 		if subtle.ConstantTimeCompare(digest(h), digest("Bearer "+a.token)) == 1 {
-			return nil
+			return "", nil
 		}
-		return denied
+		token, ok := strings.CutPrefix(h, "Bearer ")
+		if !ok {
+			return "", denied
+		}
+		var id string
+		e := tx.QueryRow("SELECT id FROM devices WHERE token_digest=?", digest(token)).Scan(&id)
+		if errors.Is(e, sql.ErrNoRows) {
+			return "", denied
+		}
+		if e != nil {
+			return "", e
+		}
+		_, e = tx.Exec("UPDATE devices SET last_seen=? WHERE id=?", time.Now().UTC().Format(stamp), id)
+		return id, e
 	}
 	c, e := r.Cookie(cookieName)
 	if e != nil {
-		return denied
+		return "", denied
 	}
 	if r.Method != "GET" && r.Method != "HEAD" && r.Header.Get("Origin") != "https://"+r.Host {
-		return problem{403, "forbidden", "same-origin request required"}
+		return "", problem{403, "forbidden", "same-origin request required"}
 	}
 	var one int
 	e = tx.QueryRow("SELECT 1 FROM sessions WHERE digest=? AND expires>?", digest(c.Value), time.Now().Unix()).Scan(&one)
 	if errors.Is(e, sql.ErrNoRows) {
-		return denied
+		return "", denied
 	}
-	return e
+	return "", e
 }
 func respondError(w http.ResponseWriter, e error) {
 	p := problem{500, "internal_error", "server error"}
@@ -91,9 +128,19 @@ func (a *app) handler() http.Handler {
 				return
 			}
 			defer tx.Rollback()
-			if e = a.authorize(tx, r); e != nil {
-				respondError(w, e)
-				return
+			if scope := routeAccess[pattern]; scope != public {
+				device, e := a.authorize(tx, r)
+				if e == nil && device == "" && scope == deviceOnly {
+					e = problem{403, "device_token_required", "connect this device with devlog connect"}
+				}
+				if e == nil && device != "" && scope == adminOnly {
+					e = problem{403, "forbidden", "device tokens cannot use this route"}
+				}
+				if e != nil {
+					respondError(w, e)
+					return
+				}
+				r = withDevice(r, device)
 			}
 			value, e := fn(tx, r)
 			if e == nil {
@@ -242,7 +289,7 @@ func (a *app) handler() http.Handler {
 	}
 	register("POST /api/activity", 200, a.ingest)
 	register("GET /api/activity", 200, func(tx *sql.Tx, r *http.Request) (any, error) { return activity(tx, r.URL.Query()) })
-	register("GET /api/devices", 200, devices)
+	a.deviceRoutes(register)
 	if dir := os.Getenv("DEVLOG_WEB"); dir != "" {
 		mux.Handle("GET /assets/", http.FileServer(http.Dir(dir)))
 		mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {

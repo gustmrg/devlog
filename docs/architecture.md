@@ -13,7 +13,7 @@ the [roadmap](roadmap.md).
 
 | App | Language | Runs on | Role |
 | --- | --- | --- | --- |
-| [`apps/server`](../apps/server/) | Go | The droplet, in Docker | Stores data in SQLite; computes metrics, earnings, suggestions, and reports; serves the JSON API at `/api`, the MCP endpoint at `/mcp`, and the web UI at `/` |
+| [`apps/server`](../apps/server/) | Go | A Docker host on the tailnet | Stores data in SQLite; computes metrics, earnings, suggestions, and reports; serves the JSON API at `/api`, the MCP endpoint at `/mcp`, and the web UI at `/` |
 | [`apps/web`](../apps/web/) | TypeScript, React | The browser | Logs time, runs the timer, browses collected activity, manages projects, rates, and tags, displays the metrics dashboard, and exports reports |
 | [`apps/cli`](../apps/cli/) | Go | The user's machines | Collects development activity and sends it to the server; starts and stops the timer |
 
@@ -33,20 +33,19 @@ flowchart TB
     sources -. reads .-> collect
   end
 
-  subgraph droplet["DigitalOcean droplet · Docker Compose"]
+  subgraph host["Server host · Docker Compose"]
     ts["tailscale container<br/>tailscale serve, HTTPS"]
     server["devlog server<br/>/ UI · /api · /mcp"]
     db[("SQLite<br/>Docker volume")]
     ts --> server --> db
   end
 
-  subgraph company["Company machine (no Tailscale)"]
+  subgraph offnet["Machine outside the tailnet"]
     push["git push"]
   end
 
   github["GitHub"]
   llm["LLM API<br/>optional"]
-  proxy["Public reverse proxy<br/>other apps"]
 
   browser -- "session cookie" --> ts
   cli -- "bearer token" --> ts
@@ -55,7 +54,6 @@ flowchart TB
   collect -. "optional source" .-> github
   server -. "optional polish" .-> llm
   push --> github
-  proxy -. "no route" .- server
 ```
 
 | From | To | Over | Authentication |
@@ -70,15 +68,15 @@ flowchart TB
 ## Network boundary
 
 The server has no published port. It shares the network of a Tailscale
-container, which serves it over HTTPS on the tailnet only. The droplet's
-public reverse proxy, which serves other applications, has no route to it.
+container, which serves it over HTTPS on the tailnet only. Other services on
+the same host, including any public reverse proxy, have no route to it.
 See [ADR 002](decisions/002-private-access-over-tailscale.md) and
 [ADR 006](decisions/006-docker-compose-deployment.md).
 
-The company machine cannot join the tailnet, so it is not a client. Work
-pushed from it reaches DevLog only if the GitHub source can read those
-repositories, which company organizations often prevent. Time spent on it is
-logged from the UI on another device.
+A machine that cannot join the tailnet, such as a managed work computer, is
+not a client. Work pushed from it reaches DevLog only if the GitHub source can
+read those repositories, which company organizations often prevent. Time spent
+on it is logged from the UI on another device.
 
 ## Data
 

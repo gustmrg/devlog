@@ -70,7 +70,7 @@ started in the browser and stopped from the terminal (and vice versa).
 
 A project has a name, an optional client, a color, an optional estimate in
 hours, an optional **hourly rate** and **currency** (ISO 4217 code such as
-`BRL` or `USD`), a `billable_default` flag, and the repositories whose
+`USD` or `EUR`), a `billable_default` flag, and the repositories whose
 collected activity maps to it.
 
 Archived projects keep their time entries and history but leave the pickers.

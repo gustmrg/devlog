@@ -1,4 +1,4 @@
-# Deploy on the private droplet
+# Deploy the server
 
 Use a Linux host with Docker Engine and Compose. Enable HTTPS certificates in
 the Tailscale admin console. Check out the release repository so Compose can
@@ -9,7 +9,7 @@ mount `deploy/tailscale/serve.json`. Create a mode-0600 `.env` next to
 DEVLOG_IMAGE=ghcr.io/gustmrg/devlog-server:v1.2.0
 TS_AUTHKEY=<Tailscale node registration key>
 DEVLOG_TOKEN=<random shared token>
-TZ=America/Sao_Paulo
+TZ=UTC
 DEVLOG_BACKUP_INTERVAL=24h
 DEVLOG_DAILY_TARGET_MINUTES=480
 ```

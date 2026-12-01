@@ -33,6 +33,6 @@ module.
 - The activity payload is duplicated in two small structs; a mismatch shows up
   as a rejected request, and both ship at the same version
   ([ADR 004](004-monorepo-with-apps.md)).
-- Running DevLog without a droplet means running the server container locally.
+- Running DevLog without a server host means running the server container locally.
 - If more code ends up shared, a Go workspace with a shared module is the next
   step.

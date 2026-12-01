@@ -24,7 +24,7 @@ erDiagram
 | `color` | text | Hex color |
 | `estimate_minutes` | integer | Optional |
 | `hourly_rate_cents` | integer | Optional; minor currency units (e.g. `15000` = `150.00`) |
-| `currency` | text | Optional ISO 4217 code (e.g. `BRL`, `USD`); required when `hourly_rate_cents` is set |
+| `currency` | text | Optional ISO 4217 code (e.g. `USD`, `EUR`); required when `hourly_rate_cents` is set |
 | `billable_default` | integer | Boolean (`0` or `1`); defaults to `1` when `hourly_rate_cents` is set, `0` otherwise |
 | `archived_at` | text | Null while active |
 | `created_at`, `updated_at` | text | RFC 3339 |

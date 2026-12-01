@@ -8,15 +8,15 @@
 ## Context
 
 The server holds commit messages, branch names, and pull request titles from
-work repositories. It runs on a DigitalOcean droplet that also serves public
-applications through a reverse proxy. The user's devices are already on a
-Tailscale network, except the company machine, which cannot join it.
+work repositories. Its host may also serve public applications through a
+reverse proxy. The user's devices are expected to be on a Tailscale network,
+although some, such as a managed work computer, may not be able to join it.
 
 ## Decision
 
 The server is reachable only on the tailnet. It publishes no port on the
-host; Tailscale serves it over HTTPS, and the public reverse proxy has no
-route to it.
+host; Tailscale serves it over HTTPS, and a public reverse proxy on the host
+has no route to it.
 
 Inside the tailnet, one random token authenticates every client:
 
@@ -27,8 +27,8 @@ Inside the tailnet, one random token authenticates every client:
 
 ## Consequences
 
-- The company machine is not a client: it cannot open the UI or send
-  activity. Its time is logged from another device.
+- A machine outside the tailnet is not a client: it cannot open the UI or
+  send activity. Its time is logged from another device.
 - A leaked token gives full access until it is replaced; there is no
   per-device revocation.
 - Opening the server to the internet needs a new decision with password

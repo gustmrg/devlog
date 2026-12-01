@@ -12,7 +12,7 @@ both tracked time and collected activity. v1.0.0 breaks compatibility with v0.7
 | --- | --- | --- |
 | 0. Repository layout and specs | `apps/` folders, architecture, specs, decisions | Complete |
 | 1. Server core | Core time-tracking API (projects, rates, tags, entries, timer) packaged for Docker | Complete |
-| 2. Web UI core | Daily time tracking, timer, projects, rates, and tags from the browser | Implemented; droplet deployment pending |
+| 2. Web UI core | Daily time tracking, timer, projects, rates, and tags from the browser | Implemented; deployment pending |
 | 3. Activity collection and feed | CLI sends activity to the server; Activity and Devices pages; `/mcp`; v0.7 store removed | Implemented |
 | 4. Dashboard, earnings, and reports | Dev metrics dashboard, receivable totals, week view, CSV export, and Markdown activity reports | Implemented |
 | 5. Suggestions | Proposed time entries on the Day page | Implemented |
@@ -44,7 +44,7 @@ both tracked time and collected activity. v1.0.0 breaks compatibility with v0.7
 - Sign-in, Day page with the timer and manual entry form (project, tickets,
   tags, billable), Projects page (rates, currency, repo mappings, archive), and
   Tags management.
-- Deploy on the droplet. From here DevLog is usable every day for time
+- Deploy on the server host. From here DevLog is usable every day for time
   tracking.
 - CI job for the web app.
 
@@ -94,7 +94,7 @@ risk.
 ## 6. Release
 
 - `devlog setup` for the new configuration (server URL, token, sources).
-- Deployment guide for the droplet (including optional LLM env vars).
+- Deployment guide for the server host (including optional LLM env vars).
 - Release notes and v1.0.0.
 
 ## Later

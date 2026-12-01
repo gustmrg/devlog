@@ -330,6 +330,24 @@ func (a *app) list(tx *sql.Tx, s resource, q url.Values) (any, error) {
 		if e != nil {
 			return nil, e
 		}
+		if s.table == "time_entries" && q.Get("from") != "" && q.Get("from") == q.Get("to") && o["minutes"] != nil {
+			day := q.Get("from")
+			start, _ := time.Parse(stamp, str(o["start_at"]))
+			end, _ := time.Parse(stamp, str(o["end_at"]))
+			if !start.IsZero() && !end.IsZero() {
+				midnight, _ := time.ParseInLocation(time.DateOnly, day, a.zone)
+				lo, hi := midnight, midnight.AddDate(0, 0, 1)
+				if lo.Before(start) {
+					lo = start
+				}
+				if hi.After(end) {
+					hi = end
+				}
+				o["day_minutes"] = int64(hi.Sub(start)/time.Minute) - int64(lo.Sub(start)/time.Minute)
+			} else {
+				o["day_minutes"] = o["minutes"]
+			}
+		}
 		out = append(out, o)
 	}
 	return out, nil

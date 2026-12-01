@@ -17,16 +17,3 @@ func TestCanonicalConfigKeyRejectsUnknownKey(t *testing.T) {
 		t.Fatal("unknown key was accepted")
 	}
 }
-
-func TestParseConfigBool(t *testing.T) {
-	got, err := parseConfigValue("llm.enabled", "true")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got != true {
-		t.Fatalf("value = %#v, want true", got)
-	}
-	if _, err := parseConfigValue("llm.enabled", "yes"); err == nil {
-		t.Fatal("invalid boolean was accepted")
-	}
-}

@@ -68,19 +68,40 @@ func (a *app) mcpHandler() http.Handler {
 		Project     *string  `json:"project_id,omitempty"`
 		Tickets     []string `json:"tickets,omitempty"`
 		Billable    *bool    `json:"billable,omitempty"`
-	}) (*mcp.CallToolResult, any, error) { tx, e := a.db.BeginTx(ctx, nil); if e != nil {
+	}) (*mcp.CallToolResult, any, error) {
+		tx, e := a.db.BeginTx(ctx, nil)
+		if e != nil {
+			return nil, nil, e
+		}
+		defer tx.Rollback()
+		input := record{"description": in.Description, "start_at": in.Start, "end_at": in.End}
+		if in.Project != nil {
+			input["project_id"] = *in.Project
+		}
+		if in.Billable != nil {
+			input["billable"] = *in.Billable
+		}
+		keys := []any{}
+		for _, k := range in.Tickets {
+			keys = append(keys, k)
+		}
+		input["tickets"] = keys
+		v, e := a.save(tx, entries, "", input, false, time.Now().UTC())
+		if e != nil {
+			return nil, nil, e
+		}
+		if e = tx.Commit(); e != nil {
+			return nil, nil, e
+		}
+		return nil, v, nil
+	})
+	mcp.AddTool(s, &mcp.Tool{Name: "delete_time_entry", Description: "Delete the time entry the user selected"}, func(ctx context.Context, _ *mcp.CallToolRequest, in struct {
+		ID string `json:"id"`
+	}) (*mcp.CallToolResult, any, error) { result, e := a.db.ExecContext(ctx, "DELETE FROM time_entries WHERE id=?", in.ID); if e != nil {
 		return nil, nil, e
-	}; defer tx.Rollback(); input := record{"description": in.Description, "start_at": in.Start, "end_at": in.End}; if in.Project != nil {
-		input["project_id"] = *in.Project
-	}; if in.Billable != nil {
-		input["billable"] = *in.Billable
-	}; keys := []any{}; for _, k := range in.Tickets {
-		keys = append(keys, k)
-	}; input["tickets"] = keys; v, e := a.save(tx, entries, "", input, false, time.Now().UTC()); if e != nil {
-		return nil, nil, e
-	}; if e = tx.Commit(); e != nil {
-		return nil, nil, e
-	}; return nil, v, nil })
+	}; n, e := result.RowsAffected(); if n == 0 {
+		return nil, nil, missing
+	}; return nil, record{"deleted": in.ID}, e })
 	h := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s }, &mcp.StreamableHTTPOptions{Stateless: true})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if subtle.ConstantTimeCompare(digest(r.Header.Get("Authorization")), digest("Bearer "+a.token)) != 1 {

@@ -7,17 +7,16 @@ A self-hosted personal hub for developers to collect development activity,
 track time by project and category, explore personal development metrics,
 calculate billable earnings, and generate activity and timesheet reports.
 
-> DevLog is moving from a command-line activity log (v0.7) to the v1
-> architecture described in the [docs](docs/). Only the CLI is released today;
-> see the [roadmap](docs/roadmap.md).
+> The v1 release candidate is ready for review. See the [upgrade notes](docs/releases/v1.0.0.md)
+> and [deployment guide](docs/deployment.md).
 
 ## Apps
 
 | App | What it is | Status |
 | --- | --- | --- |
-| [`apps/cli`](apps/cli/) | Command-line client and activity collector for your machines | Released (v0.7) |
-| [`apps/server`](apps/server/) | Time-tracking API and SQLite storage, deployed with Docker | Core implemented |
-| [`apps/web`](apps/web/) | React web UI | Planned |
+| [`apps/cli`](apps/cli/) | Command-line client and activity collector for your machines | v1 client |
+| [`apps/server`](apps/server/) | Time-tracking API and SQLite storage, deployed with Docker | Implemented |
+| [`apps/web`](apps/web/) | React web UI | Implemented |
 
 ## Documentation
 

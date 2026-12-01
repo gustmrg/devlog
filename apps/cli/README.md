@@ -1,10 +1,7 @@
 # DevLog CLI
 
-The `devlog` command. Today (v0.7) it records your daily development work on
-your machine and turns it into Markdown summaries. In v1 it becomes a client of
-the [DevLog server](../server/): it collects activity on your machines and
-sends it to the server, and starts and stops the timer. See the
-[roadmap](../../docs/roadmap.md).
+The v1 CLI collects activity on your devices and controls the timer on the
+[DevLog server](../server/).
 
 ## Installation
 
@@ -30,10 +27,10 @@ devlog setup
 ## Quick start
 
 ```bash
-devlog add "Fixed pagination on the transactions page" -p bitfinance -t frontend
-devlog list
 devlog collect --dry-run
-devlog summary create
+devlog collect
+devlog start --description "Review pagination"
+devlog stop
 ```
 
 ## Development
@@ -56,8 +53,8 @@ Releases are built by GoReleaser from this folder when a `v*` tag is pushed.
 
 ## Data and privacy
 
-Configuration and data live under `~/.devlog/`. API keys are read from
-environment variables and never stored in the configuration file. Collected
+Collector configuration and the saved connection live under `~/.devlog/`.
+The server stores collected activity and time entries. Collected
 entries include commit messages, branch and repository names, pull request
 titles, and the titles of coding agent sessions; prompts and replies are never
 stored.

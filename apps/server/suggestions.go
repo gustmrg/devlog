@@ -167,7 +167,7 @@ func (a *app) suggestions(tx *sql.Tx, date string) (record, error) {
 						return nil, e
 					}
 				}
-				proposed = append(proposed, record{"project_id": project, "start_at": s.Start.UTC().Format(stamp), "end_at": s.End.UTC().Format(stamp), "description": strings.Join(b.titles, " ? "), "tickets": ticketWinner(b.tickets), "billable": billable})
+				proposed = append(proposed, record{"project_id": project, "start_at": s.Start.UTC().Format(stamp), "end_at": s.End.UTC().Format(stamp), "description": strings.Join(b.titles, "; "), "tickets": ticketWinner(b.tickets), "billable": billable})
 				occupied = append(occupied, s)
 			}
 		}

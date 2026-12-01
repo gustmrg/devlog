@@ -202,11 +202,11 @@ func (r *report) markdown() string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Development report\n\n## Tracked time\n\n%d minutes (%d billable)\n", r.Total.Minutes, r.Total.Billable)
 	for _, s := range r.segments {
-		fmt.Fprintf(&b, "\n- %s ? %s ? %d min ? %s", s.Day, s.Project, s.Minutes, s.Description)
+		fmt.Fprintf(&b, "\n- %s | %s | %d min | %s", s.Day, s.Project, s.Minutes, s.Description)
 	}
 	b.WriteString("\n\n## Activity and deliveries\n")
 	for _, v := range r.Highlights {
-		fmt.Fprintf(&b, "\n- %s ? %s ? %s", v.Activity.Kind, v.Activity.Repo, v.Description)
+		fmt.Fprintf(&b, "\n- %s | %s | %s", v.Activity.Kind, v.Activity.Repo, v.Description)
 	}
 	return b.String() + "\n"
 }

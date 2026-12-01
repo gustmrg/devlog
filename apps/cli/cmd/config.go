@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"sort"
-	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -15,7 +14,6 @@ type configValueKind int
 
 const (
 	configString configValueKind = iota
-	configBool
 	configStringList
 )
 
@@ -27,21 +25,9 @@ var configurableKeys = map[string]configValueKind{
 	"collect.sources":          configStringList,
 	"collect.ticketpattern":    configString,
 	"collect.timezone":         configString,
-	"defaults.language":        configString,
-	"defaults.project":         configString,
-	"defaults.style":           configString,
 	"device.name":              configString,
 	"github.tokenenvvar":       configString,
 	"github.username":          configString,
-	"llm.apikeyenvvar":         configString,
-	"llm.baseurl":              configString,
-	"llm.enabled":              configBool,
-	"llm.model":                configString,
-	"llm.provider":             configString,
-	"remote.branch":            configString,
-	"remote.enabled":           configBool,
-	"remote.url":               configString,
-	"storage.path":             configString,
 }
 
 var configCmd = &cobra.Command{
@@ -120,13 +106,6 @@ func parseConfigValue(key, value string) (any, error) {
 			}
 		}
 		return items, nil
-	}
-	if configurableKeys[key] == configBool {
-		parsed, err := strconv.ParseBool(value)
-		if err != nil {
-			return nil, fmt.Errorf("invalid value %q for %s: expected true or false", value, key)
-		}
-		return parsed, nil
 	}
 	return value, nil
 }
